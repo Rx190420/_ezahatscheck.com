@@ -1,30 +1,29 @@
-<?php
-session_start();
-
-if (!isset($_SESSION['inicio_verificacion'])) {
-    $_SESSION['inicio_verificacion'] = time();
-    $_SESSION['verificado'] = false;
-}
-
-$tiempo_animacion = 3;
-
-$tiempo_transcurrido = time() - $_SESSION['inicio_verificacion'];
-
-if ($tiempo_transcurrido >= $tiempo_animacion) {
-    $_SESSION['verificado'] = true;  
-    header("Refresh: 2; url=/v/a9f3k2m8q");
-    $verificado = true;
-} else {
-    $verificado = false;
-    $segundos_restantes = $tiempo_animacion - $tiempo_transcurrido;
-}
-?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verificación NFC</title>
+<script>
+    /* Antes era PHP con $_SESSION; ahora el mismo flujo en el navegador.
+       1a visita: guarda la hora de inicio -> "Verificando" -> recarga a los 3 s
+       -> "Acceso permitido" -> marca verificado -> /v/a9f3k2m8q a los 2 s */
+    var TIEMPO_ANIMACION = 3;
+    var ahora = Date.now(), inicio = null;
+    try {
+        inicio = +sessionStorage.getItem('ezh_inicio');
+        if (!inicio) { inicio = ahora; sessionStorage.setItem('ezh_inicio', String(ahora)); }
+    } catch (e) { inicio = ahora; }
+    var transcurrido = (ahora - inicio) / 1000;
+    var VERIFICADO = transcurrido >= TIEMPO_ANIMACION;
+    if (VERIFICADO) {
+        document.documentElement.classList.add('ok');
+        try { sessionStorage.setItem('ezh_verificado', String(ahora)); } catch (e) {}
+        setTimeout(function () { location.href = '/v/a9f3k2m8q'; }, 2000);
+    } else {
+        setTimeout(function () { location.reload(); }, Math.max(0, (TIEMPO_ANIMACION - transcurrido) * 1000));
+    }
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -35,7 +34,7 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             --white:  #f2f2f2;
             --muted:  rgba(255,255,255,0.35);
             --dim:    rgba(255,255,255,0.08);
-            --dur:    <?php echo $tiempo_animacion; ?>s;
+            --dur:    3s;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -125,8 +124,7 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             to   { opacity: 1; transform: translateY(0)    scale(1); }
         }
 
-        <?php if (!$verificado): ?>
-        .card {
+        html:not(.ok) .card {
             animation: cardRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both,
                        cardGlow 2.5s ease-in-out infinite 0.7s;
         }
@@ -134,7 +132,6 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 24px 60px rgba(0,0,0,0.7), 0 0 40px rgba(255,255,255,0.03); }
             50%       { box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 24px 60px rgba(0,0,0,0.7), 0 0 80px rgba(255,255,255,0.07); }
         }
-        <?php endif; ?>
 
         .hero {
             width: 100%;
@@ -148,8 +145,7 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             overflow: hidden;
         }
 
-        <?php if (!$verificado): ?>
-        .hero::before {
+        html:not(.ok) .hero::before {
             content: '';
             position: absolute;
             top: -10%; left: 0;
@@ -161,7 +157,6 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             0%   { top: -5%; }
             100% { top: 105%; }
         }
-        <?php endif; ?>
 
         .rings {
             position: absolute;
@@ -178,28 +173,25 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             transform: translate(-50%, -50%);
         }
 
-        <?php if (!$verificado): ?>
-        .ring-1 { width: 150px; height: 150px; animation: ringPulse 2.2s ease-out infinite 0s; }
-        .ring-2 { width: 200px; height: 200px; animation: ringPulse 2.2s ease-out infinite 0.5s; }
-        .ring-3 { width: 260px; height: 260px; animation: ringPulse 2.2s ease-out infinite 1.0s; }
-        .ring-4 { width: 320px; height: 320px; animation: ringPulse 2.2s ease-out infinite 1.5s; }
+        html:not(.ok) .ring-1 { width: 150px; height: 150px; animation: ringPulse 2.2s ease-out infinite 0s; }
+        html:not(.ok) .ring-2 { width: 200px; height: 200px; animation: ringPulse 2.2s ease-out infinite 0.5s; }
+        html:not(.ok) .ring-3 { width: 260px; height: 260px; animation: ringPulse 2.2s ease-out infinite 1.0s; }
+        html:not(.ok) .ring-4 { width: 320px; height: 320px; animation: ringPulse 2.2s ease-out infinite 1.5s; }
 
         @keyframes ringPulse {
             0%   { transform: translate(-50%,-50%) scale(0.75); opacity: 0.8; }
             100% { transform: translate(-50%,-50%) scale(1.1);  opacity: 0;   }
         }
-        <?php else: ?>
-        .ring-1 { width: 150px; height: 150px; animation: ringSuccess 0.6s ease-out both 0s; }
-        .ring-2 { width: 200px; height: 200px; animation: ringSuccess 0.6s ease-out both 0.1s; }
-        .ring-3 { width: 260px; height: 260px; animation: ringSuccess 0.6s ease-out both 0.2s; }
-        .ring-4 { width: 320px; height: 320px; animation: ringSuccess 0.6s ease-out both 0.3s; }
+        html.ok .ring-1 { width: 150px; height: 150px; animation: ringSuccess 0.6s ease-out both 0s; }
+        html.ok .ring-2 { width: 200px; height: 200px; animation: ringSuccess 0.6s ease-out both 0.1s; }
+        html.ok .ring-3 { width: 260px; height: 260px; animation: ringSuccess 0.6s ease-out both 0.2s; }
+        html.ok .ring-4 { width: 320px; height: 320px; animation: ringSuccess 0.6s ease-out both 0.3s; }
 
         @keyframes ringSuccess {
             0%   { transform: translate(-50%,-50%) scale(0.6); opacity: 0; }
             60%  { opacity: 0.3; }
             100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.06; }
         }
-        <?php endif; ?>
 
         .nfc-image-wrap {
             position: relative;
@@ -215,14 +207,19 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             object-fit: contain;
             filter: brightness(0) invert(1);
             display: block;
-            <?php if (!$verificado): ?>
+        }
+        html:not(.ok) .nfc-image {
             animation: imgFloat 2.8s ease-in-out infinite,
                        imgGlow  2.8s ease-in-out infinite;
-            <?php else: ?>
+        }
+        html.ok .nfc-image {
             opacity: 0.15;
             transition: opacity 0.4s ease;
-            <?php endif; ?>
         }
+
+        /* Mostrar solo el bloque del estado actual */
+        html:not(.ok) .solo-ok { display: none !important; }
+        html.ok .solo-cargando { display: none !important; }
 
         @keyframes imgFloat {
             0%, 100% { transform: translateY(0px)   rotate(0deg); }
@@ -492,8 +489,7 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
         <div class="nfc-image-wrap">
             <img class="nfc-image" src="/static/img/NFCimagen.svg" alt="NFC">
 
-            <?php if ($verificado): ?>
-            <div class="check-overlay">
+            <div class="check-overlay solo-ok">
                 <div class="check-circle">
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
                         <path class="check-path"
@@ -503,13 +499,12 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
                     </svg>
                 </div>
             </div>
-            <?php endif; ?>
         </div>
     </div>
 
     <div class="body">
 
-        <?php if (!$verificado): ?>
+        <div class="solo-cargando" style="display:contents">
 
             <span class="state-label">En proceso</span>
             <h1 class="main-title">Verificando tarjeta</h1>
@@ -521,11 +516,9 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
                 </div>
             </div>
 
-            <script>
-                setTimeout(() => location.reload(), <?php echo $segundos_restantes * 1000; ?>);
-            </script>
 
-        <?php else: ?>
+        </div>
+        <div class="solo-ok" style="display:contents">
 
             <span class="state-label">Verificado</span>
             <h1 class="main-title">Acceso permitido</h1>
@@ -536,7 +529,7 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
             <div class="chips">
                 <span class="chip">Ezahats</span>
                 <span class="chip">"Tu decides"</span>
-                <span class="chip"><?php echo date('H:i:s'); ?></span>
+                <span class="chip" id="hora"></span>
             </div>
 
             <div class="redirect-notice">
@@ -544,16 +537,24 @@ if ($tiempo_transcurrido >= $tiempo_animacion) {
                 <span class="redirect-text">Ingresando al sistema…</span>
             </div>
 
-        <?php endif; ?>
+        </div>
 
     </div>
 
     <div class="footer">
         <span class="foot-text">NFC · v2.4</span>
-        <span class="foot-text"><?php echo date('Y-m-d'); ?></span>
+        <span class="foot-text" id="fecha"></span>
     </div>
 
 </div>
+
+<script>
+    (function () {
+        var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+        document.getElementById('hora').textContent  = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        document.getElementById('fecha').textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    })();
+</script>
 
 </body>
 </html>

@@ -1,6 +1,6 @@
 /**
  * proximamente3d.js — EzaHats
- * Logo 3D para las páginas EzaHatsVerificacion*.php
+ * Logo 3D para las páginas EzaHatsVerificacion*.html
  *
  *  - Gira solo (AUTO_DEG_PER_SEC)
  *  - Arrastrar (mouse o dedo) lo gira en X/Y con inercia
@@ -15,7 +15,7 @@
 
     var AUTO_DEG_PER_SEC = 22;
     var AUTO_SPEED  = (AUTO_DEG_PER_SEC * Math.PI) / 180;
-    var MODEL_URL   = '/static/img/LogoEzahats.gltf';
+    var MODEL_URL   = 'static/img/LogoEzahats.gltf';
     var LOADER_URL  = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
 
     /* ------------------------------------------------------------------
@@ -115,38 +115,43 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.toneMappingExposure = 1.1;
 
         scene  = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(36, 1, 0.01, 200);
         camera.position.set(0, 0, 5.2);
 
-        // Entorno de "estudio" generado en código para reflejos tipo cromo
+        // Cromo negro como en el index: el entorno es casi todo negro (cuerpo
+        // oscuro y espejado) con tiras de luz delgadas que dibujan filos
+        // brillantes y se deslizan por el logo mientras gira.
         var pmrem = new THREE.PMREMGenerator(renderer);
         var envScene = new THREE.Scene();
-        envScene.background = new THREE.Color(0x050505);
-        var panelMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+        envScene.background = new THREE.Color(0x000000);
+        var whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
         var warmMat  = new THREE.MeshBasicMaterial({ color: 0xc8b99a, side: THREE.DoubleSide });
-        [[0, 6, 0, -Math.PI / 2, 0, 10, 4, panelMat],
-         [6, 1, 2, 0, -Math.PI / 2, 3, 8, panelMat],
-         [-6, 0, 1, 0, Math.PI / 2, 2, 6, warmMat],
-         [0, -1, -7, 0, 0, 8, 1.2, panelMat]].forEach(function (p) {
+        //  x,  y,  z,  rotX,         rotY,          ancho, alto, material
+        [[ 0,  6,  0, -Math.PI / 2,  0,             12,  0.35, whiteMat],  // tira arriba
+         [ 6,  0,  1,  0,           -Math.PI / 2,   0.3, 10,   whiteMat],  // tira derecha
+         [-6,  0,  1,  0,            Math.PI / 2,   0.5, 10,   warmMat ],  // tira dorada izquierda
+         [ 0, -2, -7,  0,            0,             10,  0.25, whiteMat],  // línea de horizonte atrás
+        ].forEach(function (p) {
             var m = new THREE.Mesh(new THREE.PlaneGeometry(p[5], p[6]), p[7]);
             m.position.set(p[0], p[1], p[2]);
             m.rotation.set(p[3], p[4], 0);
             envScene.add(m);
         });
-        scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+        scene.environment = pmrem.fromScene(envScene, 0.02).texture;
         pmrem.dispose();
 
-        scene.add(new THREE.AmbientLight(0xf5efe6, 0.55));
-        keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+        // Mismas luces que el logo del index
+        scene.add(new THREE.AmbientLight(0xf5efe6, 0.9));
+        keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
         keyLight.position.set(3, 4, 5);
         scene.add(keyLight);
-        var fill = new THREE.DirectionalLight(0xc8b99a, 0.9);
+        var fill = new THREE.DirectionalLight(0xc8b99a, 1.0);
         fill.position.set(-4, 0, 2);
         scene.add(fill);
-        var rim = new THREE.DirectionalLight(0xffffff, 0.8);
+        var rim = new THREE.DirectionalLight(0xffffff, 0.5);
         rim.position.set(0, -3, -4);
         scene.add(rim);
         // Luz que sigue al puntero: el brillo "persigue" tu dedo
@@ -157,14 +162,20 @@
         pivot = new THREE.Group();      // inclinación (X) + flotación
         scene.add(pivot);
 
+        // El canvas vive en .stage-box (el cuadrado); se mide ese contenedor
+        var box = canvas.parentElement;
         var resize = function () {
-            var w = stage.clientWidth, h = stage.clientHeight;
+            var w = Math.max(1, box.clientWidth), h = Math.max(1, box.clientHeight);
             renderer.setSize(w, h, false);
             camera.aspect = w / h;
+            // Si el cuadro llegara a quedar angosto, aleja la cámara para que el logo no se corte
+            camera.position.z = 5.2 / Math.min(1, camera.aspect);
             camera.updateProjectionMatrix();
         };
         resize();
         window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(box);
 
         var s = document.createElement('script');
         s.src = LOADER_URL;
@@ -176,10 +187,10 @@
                 var size = box.getSize(new THREE.Vector3());
                 var holder = new THREE.Group();
                 holder.add(model);
-                holder.scale.setScalar(2.7 / Math.max(size.x, size.y, size.z));
+                holder.scale.setScalar(2.45 / Math.max(size.x, size.y, size.z));
                 model.traverse(function (o) {
                     if (o.isMesh && o.material && 'envMapIntensity' in o.material) {
-                        o.material.envMapIntensity = 1.1;
+                        o.material.envMapIntensity = 1.0;
                         o.material.needsUpdate = true;
                     }
                 });

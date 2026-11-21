@@ -1,0 +1,7 @@
+# Vercel no ejecuta PHP: cualquier .php se serviría como texto (mostrando el código).
+*.php
+.htaccess
+components/
+static/js/logo3d.js
+prueba*
+index2.html

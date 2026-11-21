@@ -1,25 +1,17 @@
-<?php
-session_start();
-
-// Si no pasó por la verificación NFC, regresar al inicio
-if (empty($_SESSION['verificado']) || $_SESSION['verificado'] !== true) {
-    header('Location: /index.html');
-    exit;
-}
-
-// Redirigir si acceden directamente al .php
-if (
-    isset($_SERVER['REQUEST_URI']) &&
-    preg_match('/\.php$/i', $_SERVER['REQUEST_URI'])
-) {
-    header('Location: /v/a9f3k2m8q', true, 301);
-    exit;
-}
-?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script>
+    /* Antes: PHP revisaba $_SESSION['verificado']. Ahora: si no pasó por la
+       verificación NFC en esta pestaña (últimos 30 min), regresa al inicio. */
+    (function () {
+        try {
+            var t = +sessionStorage.getItem('ezh_verificado');
+            if (t && Date.now() - t < 30 * 60 * 1000) return;
+        } catch (e) {}
+        location.replace('/');
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>EzaHatsVerify</title>
@@ -947,7 +939,3 @@ if (
     </script>
 </body>
 </html>
-
-<?php
-// Fin del archivo PHP
-?>

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/TuDecidesVerificadox8k3p9q2.php", "destination": "/", "permanent": false },
+    { "source": "/TuDecidesVerificadox8k3p9q2.html", "destination": "/", "permanent": false },
+    { "source": "/index.php", "destination": "/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/v/a9f3k2m8q", "destination": "/TuDecidesVerificadox8k3p9q2.html" },
+    { "source": "/v/a9f3k2m8q/", "destination": "/TuDecidesVerificadox8k3p9q2.html" },
+    { "source": "/tudecidesx8k3p9q2.php", "destination": "/tudecidesx8k3p9q2.html" },
+    { "source": "/EzaHatsVerificacionr7k2m9x4.php", "destination": "/EzaHatsVerificacionr7k2m9x4.html" },
+    { "source": "/EzaHatsVerificacionq4n8t1v6.php", "destination": "/EzaHatsVerificacionq4n8t1v6.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(v/.*|tudecides.*|TuDecides.*|EzaHatsVerificacion.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/static/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    }
+  ]
+}
