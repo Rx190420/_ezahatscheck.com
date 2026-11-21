@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EzaHats — 2026</title>
+    <!-- Favicon -->
+   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="loading-bar" id="loadBar"></div>
+
+<div class="nav-mobile" id="navMobile">
+    <a href="#productos" onclick="closeMenu()">Colección</a>
+    <a href="#nosotros" onclick="closeMenu()">Nosotros</a>
+    <a href="#tiendas" onclick="closeMenu()">Tiendas</a>
+</div>
+
+<nav class="nav" id="nav">
+    <a href="#" class="nav-logo">EzaHats</a>
+    <ul class="nav-links">
+        <li><a href="#productos">Colección</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#tiendas">Tiendas</a></li>
+    </ul>
+    <button class="nav-burger" id="burger" aria-label="Menú">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<section class="hero">
+    <img class="logo-watermark" src="static/img/EzaHatsLOGO.svg" alt="">
+
+    <!-- LOGO 3D — reemplaza hero-logo -->
+    <div class="hero-logo-3d" id="heroLogo3dWrap">
+        <canvas id="heroLogo3d"></canvas>
+    </div>
+
+    <h1 class="hero-tagline">ESTE AÑO ES NUESTRO..</h1>
+    <p class="hero-sub">Colecciones exclusivas &nbsp;·&nbsp; Web Oficial &nbsp;·&nbsp; Drops exclusivos</p>
+    <div class="hero-actions">
+        <a href="#productos" class="btn btn-white">Ver Colección <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5"/></svg></a>
+        <a href="#nosotros" class="btn btn-ghost">Conocer Más</a>
+    </div>
+    <div class="scroll-cue">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+    <div class="hero-line"></div>
+</section>
+
+<div class="marquee">
+    <div class="marquee-track">
+        <span class="marquee-item">EzaHats</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Diseño Propio</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Drop exclusivo</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Edición Limitada</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Envios seguros</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Calidad Premium</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">EzaHats</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Diseño Propio</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Drop exclusivo</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Edición Limitada</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Envios seguros</span><span class="marquee-sep">◆</span>
+        <span class="marquee-item">Calidad Premium</span><span class="marquee-sep">◆</span>
+    </div>
+</div>
+
+<section class="productos" id="productos">
+    <div class="sec-wrap">
+        <div class="sec-head">
+            <div>
+                <p class="sec-label">Drop 001 · 2026</p>
+                <h2 class="sec-title">COLECCIÓN</h2>
+            </div>
+            <span class="sec-meta">2 piezas disponibles</span>
+        </div>
+        <div class="prod-grid">
+            <div class="prod-card reveal-prod">
+                <div class="badge"><span class="badge-dot"></span>Próximamente</div>
+                <div class="prod-img">
+                    <img src="static/img/Lado1.svg" alt="Tu Decides">
+                </div>
+                <div class="prod-info">
+                    <div class="prod-top">
+                        <h3 class="prod-name">TU DECIDES</h3>
+                        <div class="prod-price-wrap">
+                            <div class="prod-price">$949.00 MXN</div>
+                            <div class="prod-status">Disponible</div>
+                        </div>
+                    </div>
+                    <p class="prod-desc">Drop oficial de EzaHats. Gorra estructurada de 6 paneles de alta densidad, con bordado en relieve a los lados y correa trasera. Cierre metálico ajustable. Edición limitada a 00 piezas numeradas — cada una con certificado de autenticidad.</p>
+                    <div class="stock">
+                        <div class="stock-labels"><span>Unidades disponibles</span><span>400 piezas · Limitado</span></div>
+                        <div class="stock-track"><div class="stock-fill" id="sf1"></div></div>
+                    </div>
+                    <div class="prod-footer">
+                        <span class="prod-cat">Drop 001 · Colección Signature</span>
+                        <a href="https://ezahats.shop/password" target="_blank" class="btn btn-gold">Comprar <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5"/></svg></a>
+                    </div>
+                </div>
+            </div>
+            <div class="prod-card sold reveal-prod">
+                <div class="sold-overlay">
+                    <span class="sold-stamp">SOLD OUT</span>
+                    <span class="sold-note">No disponible</span>
+                </div>
+                <div class="prod-img">
+                    <img src="static/img/EzaHatsLOGO.svg" alt="Classic Black">
+                </div>
+                <div class="prod-info">
+                    <div class="prod-top">
+                        <h3 class="prod-name">CORONA DE<br>CRISTO</h3>
+                        <div class="prod-price-wrap">
+                            <div class="prod-price thru">$420 MXN</div>
+                            <div class="prod-status">Agotado</div>
+                        </div>
+                    </div>
+                    <p class="prod-desc">La pieza que comenzó todo. Dad hat sin estructura en denim negro, lavado a mano con acabado envejecido. Logo EzaHats bordado en hilo crema al frente. Cierre de velcro ajustable. Primera y única tirada de 30 piezas — completamente vendida en menos de 48 horas.</p>
+                    <div class="stock">
+                        <div class="stock-labels"><span>Stock agotado</span><span>0 / 30 piezas</span></div>
+                        <div class="stock-track"><div class="stock-fill" style="background: rgba(240,238,235,.15);" id="sf2"></div></div>
+                    </div>
+                    <div class="prod-footer">
+                        <span class="prod-cat">Primera tirada · Sold Out</span>
+                        <span class="btn btn-ghost" style="opacity:.35; pointer-events:none; cursor:not-allowed;">No disponible</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="nosotros">
+    <div class="sec-wrap">
+        <div class="about-grid">
+            <div class="about-left reveal-s">
+                <p class="sec-label">¿Quiénes somos?</p>
+                <h2 class="sec-title">MÁS QUE<br>UNA GORRA</h2>
+                <p class="about-body">En <strong>EzaHats</strong> somos un punto de encuentro para quienes buscan expresar su estilo único.<br><br>Ofrecemos tanto <strong>diseños propios exclusivos</strong> como una selección de los mejores creadores locales e internacionales. Cada pieza cuenta una historia, refleja una personalidad.<br><br>Calidad premium, drops limitados, y un servicio que te hace sentir parte de la familia.</p>
+            </div>
+            <div class="about-right reveal-s" style="transition-delay:.15s">
+                <div class="stat-row"><span class="stat-n">50</span><span class="stat-l">Piezas por drop</span></div>
+                <div class="stat-row"><span class="stat-n">01</span><span class="stat-l">Drop activo ahora</span></div>
+                <div class="stat-row"><span class="stat-n">48h</span><span class="stat-l">Se agotó la primera tirada</span></div>
+                <div class="stat-row"><span class="stat-n">ACO</span><span class="stat-l">Nacido en </span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="tiendas" id="tiendas">
+    <div class="sec-wrap">
+        <div class="sec-head">
+            <div>
+                <p class="sec-label">Dónde comprar</p>
+                <h2 class="sec-title">TIENDAS</h2>
+            </div>
+        </div>
+        <div class="tienda-grid">
+            <div class="tienda-card reveal-t">
+                <span class="t-ghost">01</span>
+                <p class="t-label">01 — Colección propia</p>
+                <h3 class="t-name">EZAHATS<br>ORIGINAL</h3>
+                <p class="t-desc">Diseños únicos creados por nuestro equipo. Ediciones limitadas que no encontrarás en ningún otro lugar. Acceso exclusivo.</p>
+                <a href="https://ezahats.shop/password" target="_blank" class="btn btn-white">Ir a la tienda <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5"/></svg></a>
+            </div>
+            <div class="tienda-card reveal-t" style="transition-delay:.14s">
+                <span class="t-ghost">02</span>
+                <p class="t-label">02 — Curado</p>
+                <h3 class="t-name">DISTRIBUIDORES<br>AUTORIZADOS</h3>
+                <p class="t-desc">Selección curada de creadores talentosos. Estilos diversos, calidad garantizada. Apoyando la comunidad local e internacional.</p>
+                <a href="#" class="btn btn-ghost">Próximamente <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5"/></svg></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="redes">
+    <div class="sec-wrap">
+        <div class="redes-inner">
+            <div class="redes-text">
+                <p class="sec-label">Comunidad</p>
+                <h2 class="redes-hl">SÍGUENOS</h2>
+                <p class="redes-sub">Únete a la familia EzaHats</p>
+            </div>
+            <div class="redes-icons">
+                <a href="https://instagram.com/ezahats" target="_blank" class="r-btn" aria-label="Instagram">
+                    <img src="static/img/InstagramLOGO.svg" alt="Instagram">
+                </a>
+                <a href="https://tiktok.com/@ezahats" target="_blank" class="r-btn" aria-label="TikTok">
+                    <img src="static/img/TikTokLOGO.svg" alt="TikTok">
+                </a>
+                <a href="https://wa.me/527447840733" target="_blank" class="r-btn" aria-label="WhatsApp">
+                    <img src="static/img/WhatsAppLOGO.svg" alt="WhatsApp">
+                </a>
+                <a href="https://ezahats.shop/password" target="_blank" class="r-btn" aria-label="Tienda">
+                    <img src="static/img/TiendaLOGO.svg" alt="Tienda">
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <span class="f-logo">EzaHats</span>
+    <span class="f-copy">© 2026 EzaHats — Hechos para triunfar..</span>
+    <div class="f-links">
+        <a href="#productos">Colección</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#tiendas">Tiendas</a>
+    </div>
+</footer>
+
+<script src="static/js/main.js"></script>
+<script>
+(function () {
+    const DEGREES_PER_SECOND = 15;
+    const RAD_PER_SEC = (DEGREES_PER_SECOND * Math.PI) / 180;
+
+    const wrap   = document.getElementById('heroLogo3dWrap');
+    const canvas = document.getElementById('heroLogo3d');
+    const hint   = document.querySelector('.logo3d-hint');
+    if (!wrap || !canvas) return;
+
+    const SIZE = wrap.offsetWidth || 520;
+    const DPR  = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = SIZE * DPR;
+    canvas.height = SIZE * DPR;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(DPR);
+    renderer.setSize(SIZE, SIZE, false);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
+    camera.position.set(0, 0, 5);
+
+    scene.add(new THREE.AmbientLight(0xf5efe6, 0.9));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3, 4, 5); scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xc8b99a, 1.0);
+    fillLight.position.set(-4, 0, 2); scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    rimLight.position.set(0, -3, -4); scene.add(rimLight);
+
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    s.onload = () => {
+        new THREE.GLTFLoader().load('static/img/LogoEzahats.gltf', function(gltf) {
+            const model = gltf.scene;
+            const box = new THREE.Box3().setFromObject(model);
+            model.position.sub(box.getCenter(new THREE.Vector3()));
+            const sv = box.getSize(new THREE.Vector3());
+            model.scale.setScalar(2.8 / Math.max(sv.x, sv.y, sv.z));
+            scene.add(model);
+
+            let isDragging = false, prevX = 0, vel = 0, interacted = false;
+            let last = performance.now();
+
+            canvas.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; vel = 0; canvas.style.cursor = 'grabbing'; });
+            window.addEventListener('mousemove', e => { if (!isDragging) return; vel = (e.clientX - prevX) * 0.012; prevX = e.clientX; if (!interacted && Math.abs(e.clientX - prevX) > 3) { interacted = true; if (hint) hint.classList.add('hide'); } });
+            window.addEventListener('mouseup', () => { isDragging = false; canvas.style.cursor = 'grab'; });
+            canvas.addEventListener('touchstart', e => { isDragging = true; prevX = e.touches[0].clientX; vel = 0; e.preventDefault(); }, { passive: false });
+            window.addEventListener('touchmove', e => { if (!isDragging) return; vel = (e.touches[0].clientX - prevX) * 0.012; prevX = e.touches[0].clientX; e.preventDefault(); }, { passive: false });
+            window.addEventListener('touchend', () => { isDragging = false; });
+
+            (function animate() {
+                requestAnimationFrame(animate);
+                const now = performance.now();
+                const delta = Math.min((now - last) / 1000, 0.1);
+                last = now;
+                if (isDragging) { model.rotation.y += vel; }
+                else if (Math.abs(vel) > 0.0005) { model.rotation.y += vel; vel *= 0.92; }
+                else { model.rotation.y += RAD_PER_SEC * delta; vel = 0; }
+                renderer.render(scene, camera);
+            })();
+        });
+    };
+    document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

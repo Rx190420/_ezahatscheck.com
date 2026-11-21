@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Si alguien entra a /v/a9f3k2m8q, mostrar el contenido de TuDecidesVerificadox8k3p9q2.php
+RewriteRule ^v/a9f3k2m8q/?$ /TuDecidesVerificadox8k3p9q2.php [L,QSA]
+
+# Bloquear acceso directo a TuDecidesVerificadox8k3p9q2.php y redirigir a index.html
+RewriteCond %{THE_REQUEST} /TuDecidesVerificadox8k3p9q2\.php
+RewriteRule ^ / [R=301,L]
+
+# Redirigir errores 403 y 404 al index.html
+ErrorDocument 403 /index.html
+ErrorDocument 404 /index.html

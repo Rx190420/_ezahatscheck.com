@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>EzaHats Caps</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .logo, .tudecides {
+      position: absolute;
+      object-fit: contain;
+      opacity: 0;
+      will-change: transform, opacity;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.08);
+      width: 96vw;
+      max-width: 420px;
+    }
+
+    .cap {
+      position: absolute;
+      object-fit: contain;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .cap-1 {
+      right: -15vw;
+      top: 25vh;
+      width: 180vw;
+      height: auto;
+    }
+
+    .cap-2 {
+      left: -15vw;
+      top: 23vh;
+      width: 180vw;
+      height: auto;
+    }
+
+    @media screen and (min-width: 769px) {
+      .logo, .tudecides { width: 40vw; max-width: 500px; }
+      .cap-1 { right: 5%;  top: 2%;  width: 70vw; }
+      .cap-2 { left: 5%;   top: 38%; width: 75vw; }
+    }
+
+    @media screen and (orientation: landscape) and (max-height: 500px) {
+      body::before {
+        content: "Por favor, gira tu dispositivo a modo vertical.";
+        position: fixed; inset: 0; background: #000; color: #fff;
+        display: flex; justify-content: center; align-items: center;
+        text-align: center; padding: 20px;
+        font-family: sans-serif; font-size: 1.1rem; z-index: 9999;
+      }
+      .scene { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <img class="logo"      id="logo"      src="/static/img/EzaHatsLOGO.svg" alt="EzaHats Logo" />
+    <img class="cap cap-1" id="cap1"      src="/static/img/Lado1.svg"        alt="Gorra 1" />
+    <img class="cap cap-2" id="cap2"      src="/static/img/Lado2.svg"        alt="Gorra 2" />
+    <img class="tudecides" id="tudecides" src="/static/img/tudecides.svg"    alt="Tú decides" />
+  </div>
+
+  <script>
+    function easeOutExpo(t)    { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+    function easeOutCubic(t)   { return 1 - Math.pow(1 - t, 3); }
+    function easeInExpo(t)     { return t === 0 ? 0 : Math.pow(2, 10 * t - 10); }
+    function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+
+    function animarLogo({ el, duracion, fadeOutAlFinal }) {
+      return new Promise(resolve => {
+        el.style.opacity   = '0';
+        el.style.transform = 'translate(-50%, -50%) scale(0.08)';
+
+        const T_ZOOM = 0.55;
+        let startTime = null;
+
+        function frame(ts) {
+          if (!startTime) startTime = ts;
+          const t = Math.min((ts - startTime) / duracion, 1);
+
+          let scale, opacity;
+
+          if (t < T_ZOOM) {
+            const p = easeOutExpo(t / T_ZOOM);
+            scale   = 0.08 + (1 - 0.08) * p;
+            opacity = p;
+          } else {
+            scale   = 1;
+            opacity = fadeOutAlFinal
+              ? 1 - easeInOutCubic((t - T_ZOOM) / (1 - T_ZOOM))
+              : 1;
+          }
+
+          el.style.transform = `translate(-50%, -50%) scale(${scale})`;
+          el.style.opacity   = String(Math.max(0, opacity));
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            el.style.opacity = fadeOutAlFinal ? '0' : '1';
+            resolve();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      });
+    }
+
+    /* Gorras: 2000ms total — entrada y salida muy rápidas, pausa mínima */
+    const TOTAL      = 2000;
+    const T_ENTRADA  = 0.12;
+    const T_SALIDA   = 0.80;
+    const TX_ENTRADA = 40;
+    const TX_PASO    = 8;
+    const TX_SALIDA  = 100;
+
+    function animarGorra({ el, rotacion, dirEntrada, dirSalida }) {
+      return new Promise(resolve => {
+        el.style.transition = 'none';
+        el.style.opacity    = '0';
+        el.style.transform  = `rotate(${rotacion}deg) translateX(${dirEntrada * TX_ENTRADA}vw)`;
+
+        let startTime = null;
+
+        function frame(ts) {
+          if (!startTime) startTime = ts;
+          const t = Math.min((ts - startTime) / TOTAL, 1);
+
+          let tx, opacity;
+
+          if (t < T_ENTRADA) {
+            const p = easeOutCubic(t / T_ENTRADA);
+            tx      = dirEntrada * TX_ENTRADA * (1 - p);
+            opacity = p;
+          } else if (t < T_SALIDA) {
+            const p = (t - T_ENTRADA) / (T_SALIDA - T_ENTRADA);
+            tx      = dirSalida * TX_PASO * p;
+            opacity = 1;
+          } else {
+            const p = easeInExpo((t - T_SALIDA) / (1 - T_SALIDA));
+            tx      = dirSalida * (TX_PASO + TX_SALIDA * p);
+            opacity = 1 - p;
+          }
+
+          el.style.transform = `rotate(${rotacion}deg) translateX(${tx}vw)`;
+          el.style.opacity   = String(Math.max(0, opacity));
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            el.style.opacity = '0';
+            resolve();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      });
+    }
+
+    const logo      = document.getElementById('logo');
+    const cap1      = document.getElementById('cap1');
+    const cap2      = document.getElementById('cap2');
+    const tudecides = document.getElementById('tudecides');
+
+    async function secuencia() {
+      await animarLogo({ el: logo, duracion: 3200, fadeOutAlFinal: true });
+      await animarGorra({ el: cap1, rotacion: -18.24, dirEntrada: 1,  dirSalida: -1 });
+      await animarGorra({ el: cap2, rotacion: -14.55, dirEntrada: -1, dirSalida:  1 });
+      await animarLogo({ el: tudecides, duracion: 3200, fadeOutAlFinal: false });
+    }
+
+    secuencia();
+  </script>
+</body>
+</html>

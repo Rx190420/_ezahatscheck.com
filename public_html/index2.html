@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitFuel — Nutrición & Performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111214;
+    --card: #16181c;
+    --border: #252830;
+    --lime: #c8f53a;
+    --lime-dim: #a3cc1f;
+    --white: #f0f0ee;
+    --muted: #7a7d86;
+    --danger: #ff4757;
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw; height: 68px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--lime); }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .85rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a.active { color: var(--lime); }
+
+  .nav-cta {
+    background: var(--lime);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    padding: .55rem 1.4rem;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: #d8ff4a; transform: scale(1.04); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+  .hamburger span { width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all .3s; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 80px 5vw 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(200,245,58,.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,245,58,.04) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: .03;
+    background-image: linear-gradient(var(--white) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--white) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  .hero-content { max-width: 680px; position: relative; z-index: 1; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(200,245,58,.1);
+    border: 1px solid rgba(200,245,58,.3);
+    color: var(--lime);
+    font-size: .75rem; letter-spacing: 1px; text-transform: uppercase;
+    padding: .35rem 1rem; border-radius: 50px;
+    margin-bottom: 1.8rem;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-tag::before { content: '●'; font-size: .5rem; animation: pulse 1.5s infinite; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .6s .1s ease both;
+  }
+  h1 em { font-style: normal; color: var(--lime); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp .6s .2s ease both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp .6s .3s ease both;
+  }
+  .btn-primary {
+    background: var(--lime); color: var(--black);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: .9rem 2rem; border-radius: 50px;
+    text-decoration: none; font-size: .9rem;
+    letter-spacing: .3px; transition: all .2s;
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: #d8ff4a; transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent; color: var(--white);
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    padding: .9rem 2rem; border-radius: 50px;
+    text-decoration: none; font-size: .9rem;
+    transition: all .2s; cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--muted); }
+
+  .hero-float {
+    position: absolute; right: 5vw; top: 50%;
+    transform: translateY(-50%);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    width: min(420px, 40vw);
+    animation: fadeLeft .8s .3s ease both;
+    z-index: 1;
+  }
+  .float-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    transition: transform .3s;
+  }
+  .float-card:hover { transform: translateY(-4px); }
+  .float-card.tall { grid-row: span 2; }
+  .float-icon { font-size: 2rem; margin-bottom: .6rem; }
+  .float-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .float-val { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--lime); }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 100px 5vw; }
+  .section-tag {
+    font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--lime); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; letter-spacing: -1px;
+    margin-bottom: 1rem;
+    line-height: 1.05;
+  }
+  .section-sub { color: var(--muted); max-width: 520px; line-height: 1.7; }
+
+  /* ── ABOUT ── */
+  #about { background: var(--dark); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center; margin-top: 4rem;
+  }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem;
+    font-weight: 800; color: var(--lime); line-height: 1;
+  }
+  .stat-desc { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+
+  .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1.2rem; }
+  .about-list { list-style: none; margin-top: 1.5rem; }
+  .about-list li {
+    display: flex; align-items: center; gap: .75rem;
+    color: var(--muted); font-size: .9rem; padding: .5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .about-list li::before { content: '→'; color: var(--lime); }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--black); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 1rem; margin-top: 3rem;
+  }
+  .gallery-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    cursor: pointer;
+    transition: transform .3s, border-color .3s;
+    position: relative;
+  }
+  .gallery-item:hover { transform: scale(1.02); border-color: var(--lime); }
+  .gallery-item:first-child { grid-column: span 2; aspect-ratio: 2/1; }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 50%);
+    display: flex; align-items: flex-end; padding: 1.2rem;
+    opacity: 0; transition: opacity .3s;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-overlay-text {
+    font-family: 'Syne', sans-serif; font-size: 1rem;
+    font-weight: 700; color: var(--white);
+  }
+
+  /* ── PRICING ── */
+  #pricing { background: var(--dark); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+    transition: transform .3s, border-color .3s;
+    position: relative; overflow: hidden;
+  }
+  .price-card:hover { transform: translateY(-6px); border-color: var(--border); }
+  .price-card.featured {
+    border-color: var(--lime);
+    background: linear-gradient(160deg, rgba(200,245,58,.06) 0%, var(--card) 100%);
+  }
+  .price-badge {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: var(--lime); color: var(--black);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .65rem; letter-spacing: .5px; text-transform: uppercase;
+    padding: .25rem .75rem; border-radius: 50px;
+  }
+  .price-plan { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .price-amount {
+    font-family: 'Syne', sans-serif; font-size: 3rem;
+    font-weight: 800; line-height: 1; margin: .8rem 0 .3rem;
+    color: var(--white);
+  }
+  .price-amount span { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .price-desc { font-size: .85rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .price-features { list-style: none; }
+  .price-features li {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: .85rem; color: var(--muted);
+    padding: .5rem 0; border-bottom: 1px solid var(--border);
+  }
+  .price-features li::before { content: '✓'; color: var(--lime); }
+  .price-features li.off { text-decoration: line-through; opacity: .4; }
+  .price-features li.off::before { content: '✗'; color: var(--danger); }
+  .price-btn {
+    display: block; text-align: center;
+    margin-top: 1.8rem; padding: .85rem;
+    border-radius: 50px; text-decoration: none;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .85rem; letter-spacing: .3px;
+    transition: all .2s; cursor: pointer; border: none;
+    width: 100%;
+  }
+  .price-btn-outline {
+    background: transparent; color: var(--white);
+    border: 1px solid var(--border);
+  }
+  .price-btn-outline:hover { border-color: var(--lime); color: var(--lime); }
+  .price-btn-filled {
+    background: var(--lime); color: var(--black);
+  }
+  .price-btn-filled:hover { background: #d8ff4a; }
+
+  /* ── FAQ ── */
+  #faq { background: var(--black); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; margin-top: 4rem; }
+  .faq-list { }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    padding: 1.2rem 0; cursor: pointer;
+  }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem;
+    transition: color .2s;
+  }
+  .faq-q:hover { color: var(--lime); }
+  .faq-icon { color: var(--lime); font-size: 1.2rem; transition: transform .3s; }
+  .faq-a {
+    font-size: .9rem; color: var(--muted); line-height: 1.7;
+    max-height: 0; overflow: hidden; transition: max-height .4s ease, padding .3s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-item.open .faq-a { max-height: 200px; padding-top: .8rem; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--dark); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; margin-top: 4rem; }
+  .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+  .contact-items { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-item {
+    display: flex; align-items: center; gap: 1rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.2rem;
+  }
+  .contact-icon { font-size: 1.3rem; }
+  .contact-item-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .contact-item-val { font-size: .9rem; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: .4rem; }
+  .form-group label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--white); border-radius: 10px; padding: .8rem 1rem;
+    font-family: 'DM Sans', sans-serif; font-size: .9rem;
+    outline: none; transition: border-color .2s;
+    resize: vertical;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus { border-color: var(--lime); }
+  .form-msg {
+    background: rgba(200,245,58,.08); border: 1px solid rgba(200,245,58,.3);
+    color: var(--lime); padding: 1rem; border-radius: 10px;
+    font-size: .85rem; display: none;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black); border-top: 1px solid var(--border);
+    padding: 4rem 5vw 2rem;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand p { color: var(--muted); font-size: .85rem; line-height: 1.7; margin-top: .8rem; max-width: 260px; }
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif; font-size: .8rem;
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 1rem; color: var(--white);
+  }
+  .footer-col a {
+    display: block; color: var(--muted); font-size: .85rem;
+    text-decoration: none; padding: .3rem 0; transition: color .2s;
+  }
+  .footer-col a:hover { color: var(--lime); }
+  .footer-bottom {
+    border-top: 1px solid var(--border); padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .8rem; color: var(--muted);
+  }
+
+  /* ── MODAL / LOGIN ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem;
+    width: min(480px, 92vw); position: relative;
+    animation: scaleIn .3s ease;
+  }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: none; border: none; color: var(--muted);
+    font-size: 1.4rem; cursor: pointer; transition: color .2s;
+  }
+  .modal-close:hover { color: var(--white); }
+  .modal h2 {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem;
+    font-weight: 800; margin-bottom: .4rem;
+  }
+  .modal p { color: var(--muted); font-size: .9rem; margin-bottom: 1.8rem; }
+  .modal-tabs {
+    display: flex; gap: 0; margin-bottom: 1.8rem;
+    background: var(--black); border-radius: 10px; padding: .3rem;
+  }
+  .modal-tab {
+    flex: 1; padding: .6rem; border: none; background: none;
+    color: var(--muted); font-family: 'Syne', sans-serif;
+    font-size: .85rem; font-weight: 700; cursor: pointer;
+    border-radius: 7px; transition: all .2s;
+  }
+  .modal-tab.active { background: var(--card); color: var(--lime); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    .hero-float { display: none; }
+    .about-grid, .faq-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 420px; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:first-child { grid-column: span 2; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  }
+
+  @media (max-width: 700px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item:first-child { grid-column: span 1; aspect-ratio: 1; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.8rem; }
+    .nav-mobile.open {
+      display: flex; flex-direction: column;
+      position: fixed; top: 68px; left: 0; right: 0;
+      background: var(--dark); border-bottom: 1px solid var(--border);
+      padding: 1.5rem 5vw; gap: 1rem; z-index: 99;
+    }
+    .nav-mobile a {
+      color: var(--white); text-decoration: none;
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      padding: .5rem 0; border-bottom: 1px solid var(--border);
+    }
+    .nav-mobile a.lime { color: var(--lime); }
+  }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">Fit<span>Fuel</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Nosotros</a></li>
+    <li><a href="#gallery">Galería</a></li>
+    <li><a href="#pricing">Precios</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contacto</a></li>
+    <li><a href="app.html" id="appLink" style="color:var(--lime)">App ✦</a></li>
+  </ul>
+  <a class="nav-cta" href="#" id="loginBtn">Login</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="#about">Nosotros</a>
+  <a href="#gallery">Galería</a>
+  <a href="#pricing">Precios</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contact">Contacto</a>
+  <a href="app.html" class="lime">App ✦</a>
+  <a href="#" id="loginBtnMob">Login / Registro</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Nutrición inteligente en tiempo real</div>
+    <h1>Come mejor.<br><em>Rinde más.</em><br>Vive fuerte.</h1>
+    <p class="hero-sub">Recetas personalizadas y guías de suplementación generadas por IA según tu perfil, objetivos y nivel de entrenamiento.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="#" id="startBtn">Empezar gratis</a>
+      <a class="btn-ghost" href="#about">Conocer más →</a>
+    </div>
+  </div>
+  <div class="hero-float">
+    <div class="float-card tall">
+      <div class="float-icon">🥗</div>
+      <div class="float-label">Receta del día</div>
+      <div class="float-val">Bowl de quinoa</div>
+    </div>
+    <div class="float-card">
+      <div class="float-icon">💪</div>
+      <div class="float-label">Proteína</div>
+      <div class="float-val">34g</div>
+    </div>
+    <div class="float-card">
+      <div class="float-icon">⚡</div>
+      <div class="float-label">Calorías</div>
+      <div class="float-val">420</div>
+    </div>
+    <div class="float-card">
+      <div class="float-icon">🧴</div>
+      <div class="float-label">Suplemento</div>
+      <div class="float-val">Creatina</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-tag">Acerca de nosotros</div>
+  <div class="section-title">Ciencia + sabor en<br>cada plato</div>
+  <p class="section-sub">Somos una plataforma que combina inteligencia artificial con nutrición deportiva para darte planes 100% personalizados.</p>
+  <div class="about-grid reveal">
+    <div class="about-stats">
+      <div class="stat-box"><div class="stat-num">50K+</div><div class="stat-desc">Usuarios activos</div></div>
+      <div class="stat-box"><div class="stat-num">1200</div><div class="stat-desc">Recetas en base de datos</div></div>
+      <div class="stat-box"><div class="stat-num">98%</div><div class="stat-desc">Satisfacción</div></div>
+      <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-desc">IA disponible</div></div>
+    </div>
+    <div class="about-text">
+      <p>En FitFuel creemos que una buena nutrición es la base de cualquier rendimiento. Nuestra IA analiza tu perfil —peso, altura, objetivo y nivel de actividad— para generar recomendaciones únicas para ti.</p>
+      <p>No somos una app de dietas genéricas. Cada receta y cada suplemento recomendado nace de tus datos reales, actualizándose en tiempo real conforme avanzas en tus metas.</p>
+      <ul class="about-list">
+        <li>Recetas adaptadas a tus macros diarios</li>
+        <li>Guías de suplementación basadas en evidencia</li>
+        <li>Chat nutricional disponible 24/7</li>
+        <li>Seguimiento de progreso integrado</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-tag">Galería</div>
+  <div class="section-title">Comida real,<br>resultados reales</div>
+  <p class="section-sub">Inspírate con nuestras recetas más populares y transformaciones de la comunidad FitFuel.</p>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">🥗<div class="gallery-overlay"><div class="gallery-overlay-text">Bowl de quinoa con pollo</div></div></div>
+    <div class="gallery-item">🥩<div class="gallery-overlay"><div class="gallery-overlay-text">Steak con batata asada</div></div></div>
+    <div class="gallery-item">🍳<div class="gallery-overlay"><div class="gallery-overlay-text">Huevos proteicos</div></div></div>
+    <div class="gallery-item">🫐<div class="gallery-overlay"><div class="gallery-overlay-text">Smoothie de berries</div></div></div>
+    <div class="gallery-item">🥜<div class="gallery-overlay"><div class="gallery-overlay-text">Snack de almendras</div></div></div>
+    <div class="gallery-item">🥦<div class="gallery-overlay"><div class="gallery-overlay-text">Brócoli salteado fit</div></div></div>
+    <div class="gallery-item">🍚<div class="gallery-overlay"><div class="gallery-overlay-text">Arroz integral con verduras</div></div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-tag">Precios</div>
+  <div class="section-title">Invierte en<br>tu rendimiento</div>
+  <p class="section-sub">Planes flexibles para cada etapa de tu camino. Empieza gratis, escala cuando lo necesites.</p>
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount">$0<span>/mes</span></div>
+      <div class="price-desc">Perfecto para explorar la plataforma.</div>
+      <ul class="price-features">
+        <li>5 recetas personalizadas/mes</li>
+        <li>Perfil nutricional básico</li>
+        <li>Acceso a galería</li>
+        <li class="off">Suplementación IA</li>
+        <li class="off">Chat ilimitado</li>
+        <li class="off">Planes semanales</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openLogin()">Empezar gratis</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Popular</div>
+      <div class="price-plan">Pro</div>
+      <div class="price-amount">$199<span>/mes</span></div>
+      <div class="price-desc">Para atletas serios en busca de resultados.</div>
+      <ul class="price-features">
+        <li>Recetas ilimitadas</li>
+        <li>Perfil nutricional completo</li>
+        <li>Galería + comunidad</li>
+        <li>Suplementación IA</li>
+        <li>Chat nutricional ilimitado</li>
+        <li>Planes semanales automáticos</li>
+      </ul>
+      <button class="price-btn price-btn-filled" onclick="openLogin()">Obtener Pro</button>
+    </div>
+    <div class="price-card">
+      <div class="price-plan">Elite</div>
+      <div class="price-amount">$449<span>/mes</span></div>
+      <div class="price-desc">Máximo rendimiento con coaching personalizado.</div>
+      <ul class="price-features">
+        <li>Todo lo de Pro</li>
+        <li>Coach nutricional 1 a 1</li>
+        <li>Análisis de sangre integrado</li>
+        <li>Rutinas de gym sincronizadas</li>
+        <li>Acceso anticipado a features</li>
+        <li>Soporte prioritario 24/7</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openLogin()">Contactar ventas</button>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-tag">FAQ</div>
+  <div class="section-title">Preguntas<br>frecuentes</div>
+  <div class="faq-grid reveal">
+    <div>
+      <p class="section-sub" style="margin-bottom:2rem">¿Tienes dudas? Aquí respondemos las más comunes sobre FitFuel y cómo funciona nuestra IA.</p>
+      <a class="btn-primary" href="#contact">¿Otra pregunta? Escríbenos →</a>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">¿Necesito experiencia en nutrición? <span class="faq-icon">+</span></div>
+        <div class="faq-a">No. FitFuel está diseñado para cualquier nivel. La IA guía todo el proceso con lenguaje simple y recomendaciones claras basadas en tu perfil.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">¿Los suplementos son seguros? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Solo recomendamos suplementos respaldados por evidencia científica. Siempre indicamos dosis seguras y advertimos sobre contraindicaciones comunes.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">¿Puedo usarlo si tengo restricciones alimentarias? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Sí. Al registrarte ingresas alergias, intolerancias y preferencias (vegano, sin gluten, etc.) y la IA las respeta en cada receta.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">¿Cómo se personalizan las recetas? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Usamos tus datos de perfil —peso, altura, objetivo, nivel de actividad— para calcular tus macros y generar recetas que los cumplan exactamente.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">¿Puedo cancelar mi suscripción en cualquier momento? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Sí, sin penalizaciones ni contratos. Cancelas desde tu perfil en menos de un minuto y conservas el acceso hasta el fin del período pagado.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-tag">Contáctanos</div>
+  <div class="section-title">Hablemos sobre<br>tu nutrición</div>
+  <div class="contact-grid reveal">
+    <div class="contact-info">
+      <p>¿Tienes preguntas, sugerencias o quieres saber más sobre FitFuel? Nuestro equipo te responde en menos de 24 horas.</p>
+      <div class="contact-items">
+        <div class="contact-item">
+          <span class="contact-icon">📧</span>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-val">hola@fitfuel.mx</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📱</span>
+          <div>
+            <div class="contact-item-label">WhatsApp</div>
+            <div class="contact-item-val">+52 744 000 0000</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <div>
+            <div class="contact-item-label">Sede</div>
+            <div class="contact-item-val">Acapulco, Guerrero, México</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="submitContact(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" placeholder="Tu nombre" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="tu@email.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Asunto</label>
+        <select>
+          <option>Consulta general</option>
+          <option>Soporte técnico</option>
+          <option>Planes y precios</option>
+          <option>Colaboración</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mensaje</label>
+        <textarea rows="5" placeholder="Cuéntanos cómo podemos ayudarte…" required></textarea>
+      </div>
+      <div class="form-msg" id="formMsg">✓ Mensaje enviado. Te respondemos pronto.</div>
+      <button type="submit" class="btn-primary" style="width:100%; text-align:center; border:none;">Enviar mensaje →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="nav-logo" href="index.html">Fit<span>Fuel</span></a>
+      <p>Plataforma de nutrición deportiva con IA para ayudarte a alcanzar tu máximo rendimiento físico.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Plataforma</h4>
+      <a href="#about">Nosotros</a>
+      <a href="#gallery">Galería</a>
+      <a href="#pricing">Precios</a>
+      <a href="app.html">App IA</a>
+    </div>
+    <div class="footer-col">
+      <h4>Soporte</h4>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contacto</a>
+      <a href="#">Políticas</a>
+      <a href="#">Términos</a>
+    </div>
+    <div class="footer-col">
+      <h4>Redes</h4>
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">YouTube</a>
+      <a href="#">Spotify</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 FitFuel. Hecho con 💚 en Acapulco.</span>
+    <span>Nutrición + IA</span>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Bienvenido a <span style="color:var(--lime)">FitFuel</span></h2>
+    <p>Regístrate para acceder a tu asistente nutricional personalizado.</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tabReg" onclick="switchTab('register')">Registrarse</button>
+      <button class="modal-tab" id="tabLog" onclick="switchTab('login')">Iniciar sesión</button>
+    </div>
+
+    <!-- Register form -->
+    <div id="registerForm">
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input id="regName" type="text" placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label>Edad</label>
+            <input id="regAge" type="number" placeholder="25" min="14" max="99">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Peso (kg)</label>
+            <input id="regWeight" type="number" placeholder="70">
+          </div>
+          <div class="form-group">
+            <label>Altura (cm)</label>
+            <input id="regHeight" type="number" placeholder="175">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Objetivo</label>
+          <select id="regGoal">
+            <option value="perder peso">Perder peso</option>
+            <option value="ganar músculo">Ganar músculo</option>
+            <option value="mantener peso">Mantener peso</option>
+            <option value="rendimiento deportivo">Rendimiento deportivo</option>
+            <option value="vida saludable">Vida saludable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nivel de actividad</label>
+          <select id="regActivity">
+            <option value="sedentario">Sedentario (poco o nada de ejercicio)</option>
+            <option value="ligero">Ligero (1-3 días/semana)</option>
+            <option value="moderado">Moderado (3-5 días/semana)</option>
+            <option value="activo">Activo (6-7 días/semana)</option>
+            <option value="muy activo">Muy activo (atleta profesional)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Restricciones alimentarias</label>
+          <input id="regRestrictions" type="text" placeholder="Ej: sin gluten, vegetariano, sin lactosa…">
+        </div>
+        <div id="regError" style="color:var(--danger);font-size:.85rem;display:none;margin-top:.5rem;"></div>
+        <button class="btn-primary" style="width:100%;border:none;margin-top:.5rem" onclick="doRegister()">Crear cuenta y entrar →</button>
+      </div>
+    </div>
+
+    <!-- Login form -->
+    <div id="loginForm" style="display:none">
+      <div class="contact-form">
+        <div class="form-group">
+          <label>Nombre (usado al registrarte)</label>
+          <input id="logName" type="text" placeholder="Tu nombre">
+        </div>
+        <div id="logError" style="color:var(--danger);font-size:.85rem;display:none;margin-top:.5rem;"></div>
+        <button class="btn-primary" style="width:100%;border:none;margin-top:.5rem" onclick="doLogin()">Entrar →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Modal logic ──
+function openLogin() {
+  document.getElementById('loginModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('loginModal').classList.remove('open');
+}
+function switchTab(tab) {
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('loginForm').style.display   = tab==='login'    ? 'block' : 'none';
+  document.getElementById('tabReg').classList.toggle('active', tab==='register');
+  document.getElementById('tabLog').classList.toggle('active', tab==='login');
+}
+
+document.getElementById('loginBtn').addEventListener('click', e => { e.preventDefault(); openLogin(); });
+document.getElementById('startBtn').addEventListener('click', e => { e.preventDefault(); openLogin(); });
+document.querySelector('.price-btn-filled').addEventListener('click', e => { e.preventDefault(); });
+
+const loginBtnMob = document.getElementById('loginBtnMob');
+if (loginBtnMob) loginBtnMob.addEventListener('click', e => { e.preventDefault(); openLogin(); });
+
+// Check if already logged in
+window.addEventListener('DOMContentLoaded', () => {
+  const user = sessionStorage.getItem('fitfuel_user');
+  if (user) {
+    const u = JSON.parse(user);
+    document.getElementById('loginBtn').textContent = `Hola, ${u.name.split(' ')[0]} →`;
+    document.getElementById('loginBtn').href = 'app.html';
+  }
+});
+
+// ── Register ──
+function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const age   = document.getElementById('regAge').value;
+  const weight= document.getElementById('regWeight').value;
+  const height= document.getElementById('regHeight').value;
+  const goal  = document.getElementById('regGoal').value;
+  const activity = document.getElementById('regActivity').value;
+  const restrictions = document.getElementById('regRestrictions').value.trim();
+  const errEl = document.getElementById('regError');
+
+  if (!name || !age || !weight || !height) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Por favor completa todos los campos obligatorios.';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const userData = { name, age: +age, weight: +weight, height: +height, goal, activity, restrictions };
+  sessionStorage.setItem('fitfuel_user', JSON.stringify(userData));
+  closeModal();
+  window.location.href = 'app.html';
+}
+
+// ── Login (simple name-based since no DB) ──
+function doLogin() {
+  const name = document.getElementById('logName').value.trim();
+  const errEl = document.getElementById('logError');
+  if (!name) { errEl.style.display='block'; errEl.textContent='Ingresa tu nombre.'; return; }
+
+  const stored = sessionStorage.getItem('fitfuel_user');
+  if (stored && JSON.parse(stored).name.toLowerCase() === name.toLowerCase()) {
+    closeModal();
+    window.location.href = 'app.html';
+  } else {
+    errEl.style.display='block';
+    errEl.textContent='No encontramos una cuenta con ese nombre en esta sesión. Por favor regístrate.';
+  }
+}
+
+// ── Contact form ──
+function submitContact(e) {
+  e.preventDefault();
+  const msg = document.getElementById('formMsg');
+  msg.style.display = 'block';
+  e.target.reset();
+  setTimeout(() => msg.style.display='none', 4000);
+}
+
+// ── Hamburger ──
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navMobile').classList.toggle('open');
+});
+
+// ── FAQ accordion ──
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-q').addEventListener('click', () => {
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Active nav link ──
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+  });
+});
+
+// Close overlay on outside click
+document.getElementById('loginModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>

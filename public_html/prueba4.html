@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>EzaHats Caps</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cap {
+      position: absolute;
+      object-fit: contain;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .cap-1 {
+      right: clamp(-126px, -38vw, -57px);
+      top:   clamp(20px, 23vh, 116px);
+      width: clamp(210px, 74vw, 385px);
+      height: auto;
+    }
+
+    .cap-2 {
+      left:  clamp(-163px, -40vw, -57px);
+      top:   clamp(140px, 54vh, 406px);
+      width: clamp(220px, 78vw, 400px);
+      height: auto;
+    }
+
+    /* Breakpoints */
+    @media screen and (max-width: 374px) {
+      .cap-1 { width: clamp(190px, 76vw, 250px); }
+      .cap-2 { width: clamp(200px, 80vw, 260px); }
+    }
+    @media screen and (min-width: 375px) and (max-width: 414px) {
+      .cap-1 { width: clamp(230px, 99vw, 342px); }
+      .cap-2 { width: clamp(240px, 102vw, 393px); }
+    }
+    @media screen and (min-width: 415px) {
+      .cap-1 { width: clamp(250px, 74vw, 380px); }
+      .cap-2 { width: clamp(270px, 78vw, 395px); }
+    }
+    @media screen and (min-width: 500px) and (max-width: 768px) {
+      .cap-1 { width: clamp(190px, 43vw, 270px); }
+      .cap-2 { width: clamp(200px, 45vw, 280px); }
+    }
+    @media screen and (min-width: 769px) {
+      .cap-1 { right: 11%; top: 8%;  width: clamp(280px, 43vw, 650px); }
+      .cap-2 { left: 11%;  top: 43%; width: clamp(300px, 76vw, 822px); }
+    }
+
+    @media screen and (orientation: landscape) and (max-height: 500px) {
+      body::before {
+        content: "Por favor, gira tu dispositivo a modo vertical.";
+        position: fixed; inset: 0; background: #000; color: #fff;
+        display: flex; justify-content: center; align-items: center;
+        text-align: center; padding: 20px;
+        font-family: sans-serif; font-size: 1.1rem; z-index: 9999;
+      }
+      .scene { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <img class="cap cap-1" id="cap1" src="/static/img/Lado1.svg" alt="Gorra 1" />
+    <img class="cap cap-2" id="cap2" src="/static/img/Lado2.svg" alt="Gorra 2" />
+  </div>
+
+  <script>
+    /*
+      TOTAL: 6 segundos
+
+      Fases:
+        ENTRADA  (0s → 1.2s)  — 20% del tiempo
+          Aparecen deslizándose desde su lado hacia su posición
+          con un fade-in rápido y un ligero desenfoque inicial
+
+        PASO     (1.2s → 5.4s) — 70% del tiempo
+          Se mueven muy lentamente en su dirección
+          (cap-1 → izquierda, cap-2 → derecha)
+
+        SALIDA   (5.4s → 6s)  — 10% del tiempo
+          Desaparecen rápido: se van disparadas hacia su lado
+          con fade-out instantáneo
+    */
+
+    const TOTAL      = 6000;   // ms totales
+    const T_ENTRADA  = 0.20;   // 0 → 0.20
+    const T_SALIDA   = 0.90;   // 0.90 → 1.0
+
+    // Desplazamientos en vw
+    const TX_ENTRADA = 30;     // cuánto vw vienen desde fuera al entrar
+    const TX_PASO    = 25;     // cuánto vw se mueven durante el paso lento
+    const TX_SALIDA  = 80;     // cuánto vw se van al salir (disparado)
+
+    // Easing helpers
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeInCubic(t)  { return t * t * t; }
+    function easeInExpo(t)   { return t === 0 ? 0 : Math.pow(2, 10 * t - 10); }
+
+    function animarGorra({ el, rotacion, dirEntrada, dirSalida, delay }) {
+      /*
+        dirEntrada: +1 entra desde derecha, -1 entra desde izquierda
+        dirSalida:  -1 sale hacia izquierda, +1 sale hacia derecha
+      */
+      let rafId;
+
+      function iniciar() {
+        el.style.transition = 'none';
+        el.style.opacity    = '0';
+        el.style.transform  = `rotate(${rotacion}deg) translateX(${dirEntrada * TX_ENTRADA}vw)`;
+
+        let startTime = null;
+
+        function frame(ts) {
+          if (!startTime) startTime = ts;
+          const elapsed = ts - startTime;
+          const t = Math.min(elapsed / TOTAL, 1); // 0 → 1
+
+          let tx, opacity;
+
+          if (t < T_ENTRADA) {
+            // ── ENTRADA: deslizamiento + fade-in ──
+            const p = easeOutCubic(t / T_ENTRADA); // 0→1
+            tx      = dirEntrada * TX_ENTRADA * (1 - p); // de TX_ENTRADA → 0
+            opacity = p;                                   // de 0 → 1
+
+          } else if (t < T_SALIDA) {
+            // ── PASO LENTO: movimiento muy suave en su dirección ──
+            const p = (t - T_ENTRADA) / (T_SALIDA - T_ENTRADA); // 0→1 lineal
+            tx      = dirSalida * TX_PASO * p;                   // 0 → TX_PASO
+            opacity = 1;
+
+          } else {
+            // ── SALIDA: se dispara hacia su lado + fade-out rápido ──
+            const p = easeInExpo((t - T_SALIDA) / (1 - T_SALIDA)); // 0→1
+            tx      = dirSalida * (TX_PASO + TX_SALIDA * p);        // continúa + disparo
+            opacity = 1 - p;                                          // 1 → 0
+          }
+
+          el.style.transform = `rotate(${rotacion}deg) translateX(${tx}vw)`;
+          el.style.opacity   = opacity;
+
+          if (t < 1) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            el.style.opacity = '0';
+          }
+        }
+
+        rafId = requestAnimationFrame(frame);
+      }
+
+      setTimeout(iniciar, delay);
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    const cap1 = document.getElementById('cap1');
+    const cap2 = document.getElementById('cap2');
+
+    // cap-1: entra desde la derecha, sale hacia la izquierda
+    animarGorra({ el: cap1, rotacion: -18.24, dirEntrada:  1, dirSalida: -1, delay: 0   });
+    // cap-2: entra desde la izquierda, sale hacia la derecha
+    animarGorra({ el: cap2, rotacion: -14.55, dirEntrada: -1, dirSalida:  1, delay: 150 });
+
+    window.reiniciarGorras = function () {
+      [cap1, cap2].forEach(c => { c.style.opacity = '0'; });
+      setTimeout(() => {
+        animarGorra({ el: cap1, rotacion: -18.24, dirEntrada:  1, dirSalida: -1, delay: 0   });
+        animarGorra({ el: cap2, rotacion: -14.55, dirEntrada: -1, dirSalida:  1, delay: 150 });
+      }, 100);
+    };
+  </script>
+</body>
+</html>
