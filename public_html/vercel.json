@@ -3,18 +3,24 @@
   "redirects": [
     { "source": "/TuDecidesVerificadox8k3p9q2.php", "destination": "/", "permanent": false },
     { "source": "/TuDecidesVerificadox8k3p9q2.html", "destination": "/", "permanent": false },
-    { "source": "/index.php", "destination": "/", "permanent": false }
+    { "source": "/index.php", "destination": "/", "permanent": false },
+
+    { "source": "/EzaHatsVerificacionr7k2m9x4.html", "destination": "/r7k2m9x4", "permanent": false },
+    { "source": "/EzaHatsVerificacionr7k2m9x4.php",  "destination": "/r7k2m9x4", "permanent": false },
+    { "source": "/EzaHatsVerificacionq4n8t1v6.html", "destination": "/q4n8t1v6", "permanent": false },
+    { "source": "/EzaHatsVerificacionq4n8t1v6.php",  "destination": "/q4n8t1v6", "permanent": false }
   ],
   "rewrites": [
     { "source": "/v/a9f3k2m8q", "destination": "/TuDecidesVerificadox8k3p9q2.html" },
     { "source": "/v/a9f3k2m8q/", "destination": "/TuDecidesVerificadox8k3p9q2.html" },
     { "source": "/tudecidesx8k3p9q2.php", "destination": "/tudecidesx8k3p9q2.html" },
-    { "source": "/EzaHatsVerificacionr7k2m9x4.php", "destination": "/EzaHatsVerificacionr7k2m9x4.html" },
-    { "source": "/EzaHatsVerificacionq4n8t1v6.php", "destination": "/EzaHatsVerificacionq4n8t1v6.html" }
+
+    { "source": "/r7k2m9x4", "destination": "/EzaHatsVerificacionr7k2m9x4.html" },
+    { "source": "/q4n8t1v6", "destination": "/EzaHatsVerificacionq4n8t1v6.html" }
   ],
   "headers": [
     {
-      "source": "/(v/.*|tudecides.*|TuDecides.*|EzaHatsVerificacion.*)",
+      "source": "/(v/.*|tudecides.*|TuDecides.*|EzaHatsVerificacion.*|r7k2m9x4|q4n8t1v6)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store" }
