@@ -1,0 +1,8 @@
+ULTIMA CENA - VERSION DE CALIDAD MEJORADA
+
+- 12 apostoles y Jesus en PNG individuales con transparencia.
+- Apostol 09 fue redibujado para corregir los artefactos de la cabeza.
+- Figuras ampliadas a 2400 x 2400 px (Apostol 09 tambien centrado en lienzo cuadrado).
+- Mesa ampliada a 3600 x 3600 px.
+- Se conserva el borde blanco/negro para buena lectura sobre fondos claros u oscuros.
+- Resolucion de exportacion: 300 dpi.

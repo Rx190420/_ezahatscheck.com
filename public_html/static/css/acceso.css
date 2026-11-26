@@ -1,0 +1,410 @@
+/* ==========================================================
+   EzaHats — Contraseña sobre la página "Próximamente"
+   y página blanca animada (fondo acuarela + círculo de tinta)
+   que aparece al entrar.
+   ========================================================== */
+:root {
+    --tinta: #141414;
+    --papel: #fdfdfc;
+
+    /* Diámetro del círculo: grande en PC, se sale un poco por los lados en móvil */
+    --d: min(84vh, 900px, max(88vw, min(125vw, 60vh)));
+    --px: 0;   /* parallax: -1 … 1 (lo actualiza escena.js) */
+    --py: 0;
+}
+
+/* ==========================================================
+   CAMPO DE CONTRASEÑA (estilo de la página oscura)
+   ========================================================== */
+.clave {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    width: min(340px, 100%);
+    margin-top: clamp(8px, 2.2vh, 22px);
+    opacity: 0;
+    animation: rise .9s cubic-bezier(.16, 1, .3, 1) forwards 1.6s;
+}
+
+.oculto {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.clave-campo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 50px;
+    padding: 4px 4px 4px 16px;
+    border: 1px solid rgba(242, 240, 236, .16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .035);
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+    transition: border-color .3s, box-shadow .3s, background .3s;
+}
+.clave-campo:focus-within {
+    border-color: rgba(200, 185, 154, .6);
+    background: rgba(255, 255, 255, .06);
+    box-shadow: 0 0 0 4px rgba(200, 185, 154, .08), 0 0 32px rgba(200, 185, 154, .12);
+}
+.clave-campo.con-error {
+    border-color: rgba(224, 120, 104, .7);
+    animation: temblar .4s;
+}
+@keyframes temblar {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.clave svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.clave-candado {
+    flex: none;
+    width: 16px; height: 16px;
+    margin-right: 6px;
+    color: var(--muted);
+}
+.clave-candado .arco-candado { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 16px 11px; }
+html.abriendo .clave-candado { color: var(--gold); }
+html.abriendo .clave-candado .arco-candado { transform: translateY(-2.5px) rotate(28deg); }
+
+.clave input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    font: inherit;
+    font-size: 16px;            /* 16px evita el zoom automático en iOS */
+    letter-spacing: .08em;
+    color: var(--white);
+    background: transparent;
+    border: 0;
+    outline: none;
+    -webkit-user-select: text;
+            user-select: text;
+}
+.clave input::placeholder {
+    color: var(--muted);
+    font-size: .72rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+}
+
+.ver, .entrar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px; height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.ver { background: none; color: var(--muted); transition: color .2s; }
+.ver:hover, .ver:focus-visible { color: var(--white); }
+.ver svg { width: 18px; height: 18px; }
+.ver .ojo-cerrado { display: none; }
+.ver[aria-pressed="true"] .ojo-abierto { display: none; }
+.ver[aria-pressed="true"] .ojo-cerrado { display: block; }
+
+.entrar {
+    color: #000;
+    background: var(--white);
+    box-shadow: 0 0 18px rgba(242, 240, 236, .25);
+    transition: transform .2s, box-shadow .3s, opacity .2s;
+}
+.entrar svg { width: 18px; height: 18px; stroke-width: 2; transition: transform .3s; }
+.entrar:hover { box-shadow: 0 0 26px rgba(242, 240, 236, .45); }
+.entrar:hover svg { transform: translateX(2px); }
+.entrar:active { transform: scale(.94); }
+.entrar:disabled { opacity: .5; cursor: wait; }
+
+.mensaje {
+    min-height: 16px;
+    margin-top: 8px;
+    font-size: .62rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    text-align: center;
+    color: #e07868;
+}
+
+/* Al acertar: el campo se desvanece */
+html.abriendo .clave { animation: salir-clave .6s ease forwards; }
+@keyframes salir-clave { to { opacity: 0; transform: scale(.96); filter: blur(6px); } }
+
+/* Teléfono en horizontal: el campo va abajo, bajo el texto */
+@media (orientation: landscape) and (max-height: 540px) {
+    .clave {
+        position: absolute;
+        left: 25%;
+        bottom: calc(40px + env(safe-area-inset-bottom));
+        width: min(300px, 42vw);
+        margin: 0 0 0 calc(min(300px, 42vw) / -2);
+    }
+    .mensaje { position: absolute; left: 0; right: 0; }
+}
+
+/* ==========================================================
+   PÁGINA BLANCA (se revela al poner la contraseña)
+   ========================================================== */
+.escena {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    z-index: 50;
+    pointer-events: none;
+    background: var(--papel);
+    visibility: hidden;
+}
+
+/* Hasta entrar, la escena está oculta y sus animaciones en pausa */
+html:not(.desbloqueado) .escena *,
+html:not(.desbloqueado) .escena *::after { animation-play-state: paused !important; }
+
+/* Entrada: círculo blanco que se expande desde el centro */
+html.desbloqueado .escena {
+    visibility: visible;
+    pointer-events: auto;
+    animation: revelar 1.3s cubic-bezier(.7, 0, .2, 1) both;
+}
+@keyframes revelar {
+    from { clip-path: circle(0 at 50% 50%); }
+    to   { clip-path: circle(150% at 50% 50%); }
+}
+html.dentro .escena { animation: none; }   /* ya revelada: sin recorte */
+html.desbloqueado .escena > .capa:not(.anillo) {
+    animation: acercar 3.4s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes acercar { from { scale: 1.1; } }
+
+/* Una vez dentro, la página oscura deja de mostrarse */
+html.dentro .page, html.dentro .foot, html.dentro #stars,
+html.dentro .grid, html.dentro .aura, html.dentro .grain { visibility: hidden; }
+html.dentro body { background: var(--papel); }
+
+/* Capa = contenedor que se mueve con el parallax; su hijo .img lleva la animación */
+.capa {
+    position: absolute;
+    translate: calc(var(--px) * var(--mx, 0px)) calc(var(--py) * var(--my, 0px));
+    transition: translate .9s cubic-bezier(.2, .7, .2, 1);
+    mix-blend-mode: multiply;    /* el blanco de cada capa desaparece sobre el papel */
+}
+.anillo { mix-blend-mode: normal; }
+
+.capa > .img {
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+}
+
+/* Papel (textura de fondo) */
+.papel {
+    inset: -4%;
+    --mx: 6px; --my: 6px;
+}
+.papel > .img {
+    background: url('../img/fondo/papel.webp') center / cover;
+    opacity: .85;
+    animation: aparecer 1.6s ease both;
+}
+
+/* Nube superior izquierda */
+.nube-si {
+    top: 0; left: 0;
+    width: clamp(240px, 40vw, 760px);
+    aspect-ratio: 760 / 560;
+    --mx: -16px; --my: -12px;
+}
+.nube-si > .img {
+    background-image: url('../img/fondo/nube-sup-izq.webp');
+    background-size: 100% 100%;
+    transform-origin: 0 0;
+    animation: entra-si 2.2s cubic-bezier(.2, .7, .2, 1) .1s both,
+               respira-a 19s ease-in-out 2.4s infinite alternate;
+}
+
+/* Nube lateral derecha */
+.nube-d {
+    right: 0;
+    top: 50%;
+    width: clamp(200px, 32vw, 740px);
+    aspect-ratio: 740 / 780;
+    margin-top: calc(clamp(200px, 32vw, 740px) * -0.72);
+    --mx: -20px; --my: -10px;
+}
+.nube-d > .img {
+    background-image: url('../img/fondo/nube-der.webp');
+    background-size: 100% 100%;
+    transform-origin: 100% 50%;
+    animation: entra-d 2.4s cubic-bezier(.2, .7, .2, 1) .3s both,
+               respira-b 23s ease-in-out 2.7s infinite alternate;
+}
+
+/* Borde inferior: en móvil se recorta desde la derecha (la parte más rica) */
+.borde {
+    left: 0; right: 0; bottom: 0;
+    height: max(26vh, 26.2vw);
+    --mx: -10px; --my: -14px;
+}
+.borde > .img {
+    background-image: url('../img/fondo/borde-inf.webp');
+    background-size: cover;
+    background-position: 78% 100%;
+    transform-origin: 50% 100%;
+    animation: entra-borde 2.4s cubic-bezier(.2, .7, .2, 1) .2s both,
+               respira-c 21s ease-in-out 2.6s infinite alternate;
+}
+.borde { margin-bottom: -2px; }
+
+@keyframes aparecer { from { opacity: 0; } }
+
+@keyframes entra-si {
+    from { opacity: 0; transform: translate(-8%, -10%) scale(1.15); filter: blur(10px); }
+}
+@keyframes entra-d {
+    from { opacity: 0; transform: translateX(14%) scale(1.12); filter: blur(10px); }
+}
+@keyframes entra-borde {
+    from { opacity: 0; transform: translateY(18%) scaleY(1.1); filter: blur(10px); }
+}
+@keyframes respira-a { to { transform: translate(1.5%, 1.2%) scale(1.05) rotate(.6deg); } }
+@keyframes respira-b { to { transform: translate(-2%, 2%) scale(1.06) rotate(-.8deg); } }
+@keyframes respira-c { to { transform: translateY(-3%) scale(1.03, 1.08); } }
+
+/* ---------- Círculo de tinta (siempre centrado) ---------- */
+.anillo {
+    left: 50%;
+    top: 50%;
+    width: var(--d);
+    height: var(--d);
+    margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+    --mx: 8px; --my: 8px;
+}
+
+.anillo svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.trazo {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dibujar 2.4s cubic-bezier(.65, .05, .25, 1) forwards;
+}
+.trazo.r1 { stroke-width: 2.4; opacity: .82; animation-delay: 1.05s; }
+.trazo.r2 { stroke-width: 1.4; opacity: .7;  animation-delay: 1.25s; }
+.trazo.r3 { stroke-width: 1;   opacity: .22; animation-delay: 1.6s; animation-duration: 3s; }
+
+.linea {
+    stroke: url(#grad-linea);
+    stroke-width: 2.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dibujar 1.1s cubic-bezier(.6, 0, .3, 1) .35s forwards;
+}
+
+@keyframes dibujar { to { stroke-dashoffset: 0; } }
+
+.salpicaduras circle {
+    fill: var(--tinta);
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: salpicar .5s cubic-bezier(.3, 1.6, .5, 1) forwards;
+}
+@keyframes salpicar {
+    from { opacity: 0; transform: scale(0); }
+    to   { opacity: var(--o, .8); transform: scale(1); }
+}
+
+/* Estela: cola de luz/tinta que recorre el círculo */
+.estela {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    opacity: 0;
+    -webkit-mask: radial-gradient(closest-side, transparent 89%, #000 90.4%, #000 94.2%, transparent 95.6%);
+            mask: radial-gradient(closest-side, transparent 89%, #000 90.4%, #000 94.2%, transparent 95.6%);
+    background: conic-gradient(from 0deg,
+        transparent 0deg, transparent 200deg,
+        rgba(20, 20, 20, .04) 250deg,
+        rgba(20, 20, 20, .28) 320deg,
+        rgba(20, 20, 20, .75) 356deg,
+        transparent 360deg);
+    animation: aparecer-estela 1.2s ease 3.2s forwards,
+               girar 7s linear 3.2s infinite;
+}
+
+.estela.e2 {
+    -webkit-mask: radial-gradient(closest-side, transparent 96.4%, #000 97.2%, #000 98.2%, transparent 99%);
+            mask: radial-gradient(closest-side, transparent 96.4%, #000 97.2%, #000 98.2%, transparent 99%);
+    background: conic-gradient(from 0deg,
+        rgba(20, 20, 20, .5) 0deg,
+        rgba(20, 20, 20, .18) 40deg,
+        transparent 140deg, transparent 360deg);
+    animation: aparecer-estela 1.6s ease 3.8s forwards,
+               girar 16s linear 3.8s infinite reverse;
+}
+
+@keyframes aparecer-estela { to { opacity: 1; } }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Cabeza brillante de la estela */
+.cabeza {
+    position: absolute;
+    left: 50%;
+    top: 3.9%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: var(--tinta);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 18px 6px rgba(20, 20, 20, .25);
+}
+
+/* Onda que sale al desbloquear */
+.onda {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    border: 1.5px solid var(--tinta);
+    opacity: 0;
+}
+html.desbloqueado .onda    { animation: onda 1.8s cubic-bezier(.1, .6, .3, 1) 10.6s forwards; }
+html.desbloqueado .onda.o2 { animation-delay: 10.85s; }
+@keyframes onda {
+    0%   { opacity: .55; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(1.9); }
+}
+html.desbloqueado .anillo svg { animation: latido 1.1s cubic-bezier(.3, 1.4, .5, 1) 10.55s; }
+@keyframes latido { 40% { transform: scale(1.035); } }
+
+
+@media (prefers-reduced-motion: reduce) {
+    .escena *, .escena *::after, html.desbloqueado .escena {
+        animation-duration: 1ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+    }
+    .estela { opacity: 1; }
+}

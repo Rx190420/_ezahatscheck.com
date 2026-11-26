@@ -1,0 +1,277 @@
+/* ==========================================================
+   EzaHats — La Última Cena (página blanca)
+   1em = 1% del ancho de la mesa (lo calcula cena.js)
+   ========================================================== */
+:root {
+    --oro: #b39a64;
+    --oro-luz: rgba(200, 185, 154, .9);
+}
+
+.cena {
+    position: absolute;
+    left: 50%;
+    width: 100em;
+    height: 46.6em;
+    margin-left: -50em;
+    z-index: 5;
+    pointer-events: none;
+    translate: calc(var(--px) * -10px) calc(var(--py) * -6px);
+    transition: translate .9s cubic-bezier(.2, .7, .2, 1);
+}
+
+.camara {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50em 13em;      /* el pecho de Jesús */
+    will-change: transform;
+}
+
+/* ---------- Mesa ---------- */
+.mesa {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100em;
+    height: 25.6em;
+    z-index: 40;
+}
+/* Sombra de los apóstoles sobre el mantel: los “sienta” en la mesa */
+.sombra-mesa {
+    position: absolute;
+    left: 8%; right: 8%;
+    top: 0;
+    height: 3.2em;
+    z-index: 1;
+    background: radial-gradient(ellipse 60% 100% at 50% 0, rgba(20, 20, 20, .26), transparent 70%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    opacity: 0;
+    animation: aparecer 1.2s ease calc(var(--t) + 3.4s) both;
+}
+.mesa img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-mask: url('../img/cena/tinta.png') 50% 50% / 0 0 no-repeat;
+            mask: url('../img/cena/tinta.png') 50% 50% / 0 0 no-repeat;
+    animation: brotar-mesa 1.8s cubic-bezier(.2, .7, .2, 1) var(--t) both;
+}
+@keyframes brotar-mesa {
+    0%   { opacity: 0; transform: translateY(8%); filter: blur(6px) contrast(.3) brightness(1.5);
+           -webkit-mask-size: 0 0; mask-size: 0 0; }
+    30%  { opacity: 1; }
+    100% { opacity: 1; transform: none; filter: none;
+           -webkit-mask-size: 300% 1170%; mask-size: 300% 1170%; }
+}
+
+/* ---------- Asientos ---------- */
+.asiento {
+    position: absolute;
+    width: 0;
+    height: 0;
+    animation: ola 1s ease-in-out var(--ola) both;
+}
+@keyframes ola {
+    35% { transform: translateY(-1.1em); }
+    70% { transform: translateY(.15em); }
+}
+
+.cuerpo {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
+    height: var(--h);
+    translate: -50% 0;
+    transform-origin: 50% 100%;
+    animation: respirar var(--resp) ease-in-out var(--resp-d) infinite alternate;
+}
+@keyframes respirar {
+    from { transform: rotate(-.5deg) translateY(0); }
+    to   { transform: rotate(.5deg) translateY(-.25em); }
+}
+
+.fig {
+    display: block;
+    height: 100%;
+    width: auto;
+    opacity: 0;
+    -webkit-user-drag: none;
+    -webkit-mask: url('../img/cena/tinta.png') 50% 45% / 0 0 no-repeat;
+            mask: url('../img/cena/tinta.png') 50% 45% / 0 0 no-repeat;
+    animation: brotar 1.7s cubic-bezier(.2, .7, .2, 1) calc(var(--t) + .38s) both;
+}
+.fig.espejo { scale: -1 1; }
+
+@keyframes brotar {
+    0%   { opacity: 0; transform: translateY(10%) scale(.9);
+           filter: blur(6px) contrast(.3) brightness(1.6);
+           -webkit-mask-size: 0 0; mask-size: 0 0; }
+    20%  { opacity: 1; }
+    65%  { transform: translateY(-2.5%) scale(1.02); filter: blur(0) contrast(1.25) brightness(1); }
+    100% { opacity: 1; transform: none; filter: none;
+           -webkit-mask-size: 450% 450%; mask-size: 450% 450%; }
+}
+
+/* Gota de tinta que cae sobre el asiento */
+.gota {
+    position: absolute;
+    left: -.45em;
+    bottom: calc(var(--h) * .55 - .45em);
+    width: .9em;
+    height: .9em;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: var(--tinta);
+    opacity: 0;
+    animation: caer .45s cubic-bezier(.55, 0, 1, .45) var(--t) both;
+}
+@keyframes caer {
+    0%   { opacity: 0; transform: translateY(-40em) scaleY(2.4); }
+    12%  { opacity: 1; }
+    90%  { opacity: 1; transform: translateY(0) scaleY(1.7); }
+    100% { opacity: 0; transform: translateY(0) scale(2.6, .35); }
+}
+
+/* Onda al caer */
+.onda-tinta {
+    position: absolute;
+    left: -.5em;
+    bottom: calc(var(--h) * .55 - .5em);
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    border: .06em solid var(--tinta);
+    opacity: 0;
+    animation: onda-tinta 1s cubic-bezier(.1, .6, .3, 1) calc(var(--t) + .42s) both;
+}
+@keyframes onda-tinta {
+    0%   { opacity: 0; transform: scale(.4); }
+    1%   { opacity: .8; }
+    100% { opacity: 0;  transform: scale(13); }
+}
+
+/* Salpicaduras: vuelan y se quedan como manchitas en el papel */
+.salpicon {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--h) * .55);
+}
+.salpicon i {
+    position: absolute;
+    left: calc(var(--s) / -2);
+    top: calc(var(--s) / -2);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: var(--tinta);
+    opacity: 0;
+    animation: salpicar-c .8s cubic-bezier(.1, .75, .3, 1) calc(var(--t) + .42s) both;
+}
+@keyframes salpicar-c {
+    0%   { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(.3); }
+    1%   { opacity: .95; }
+    100% { opacity: var(--fin); transform: rotate(var(--a)) translateX(var(--r)) scale(1); }
+}
+
+/* ---------- Jesús ---------- */
+.haz {
+    position: absolute;
+    left: 50em;
+    bottom: 42.7em;               /* lo recalcula cena.js */
+    width: .3em;
+    height: 150em;
+    margin-left: -.15em;
+    background: linear-gradient(to bottom, transparent 0%, rgba(179, 154, 100, .0) 35%, rgba(179, 154, 100, .85) 94%, #fff 100%);
+    box-shadow: 0 0 1.2em .2em rgba(200, 185, 154, .35);
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    z-index: 35;
+    animation: haz 1.5s cubic-bezier(.6, 0, .3, 1) var(--t) both;
+}
+@keyframes haz {
+    0%   { transform: scaleY(0); opacity: 1; }
+    38%  { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(1); opacity: 0; }
+}
+
+.es-jesus .fig {
+    -webkit-mask-position: 50% 25%;
+            mask-position: 50% 25%;
+    animation: revelar-j 2.2s cubic-bezier(.2, .7, .2, 1) var(--t) both;
+}
+@keyframes revelar-j {
+    0%   { opacity: 0; transform: scale(1.06); filter: blur(10px) brightness(2.3) contrast(.2);
+           -webkit-mask-size: 0 0; mask-size: 0 0; }
+    35%  { opacity: 1; }
+    100% { opacity: 1; transform: none; filter: none;
+           -webkit-mask-size: 450% 450%; mask-size: 450% 450%; }
+}
+
+/* Gloria: rayos + aureola + destello, centrados en la cabeza */
+.gloria {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--h) * .79);
+    width: 0;
+    height: 0;
+    z-index: 0;
+}
+.gloria::after {                         /* destello al llegar */
+    content: '';
+    position: absolute;
+    left: -6em; top: -6em;
+    width: 12em; height: 12em;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 250, 235, 1) 0%, rgba(200, 185, 154, .55) 35%, transparent 70%);
+    opacity: 0;
+    animation: destello 1.6s ease-out var(--t) both;
+}
+@keyframes destello {
+    0%   { opacity: 0; transform: scale(.2); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(2.6); }
+}
+
+.rayos {
+    position: absolute;
+    left: -19em; top: -19em;
+    width: 38em; height: 38em;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(179, 154, 100, .26) 0deg 1.6deg, transparent 1.6deg 10deg);
+    -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 22%, transparent 100%);
+            mask: radial-gradient(closest-side, transparent 12%, #000 22%, transparent 100%);
+    opacity: 0;
+    animation: rayos-in 2.4s ease-out calc(var(--t) + .2s) both,
+               girar-r 90s linear var(--t) infinite;
+}
+@keyframes rayos-in {
+    from { opacity: 0; transform: scale(.2); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes girar-r { to { rotate: 360deg; } }
+
+.aureola {
+    position: absolute;
+    left: -4.6em; top: -4.6em;
+    width: 9.2em; height: 9.2em;
+    overflow: visible;
+    rotate: -90deg;
+    animation: latir 1.3s ease-in-out var(--ola);
+}
+@keyframes latir {
+    40% { transform: scale(1.22); filter: drop-shadow(0 0 .5em var(--oro-luz)); }
+}
+.au {
+    fill: none;
+    stroke: var(--oro);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dibujar 1.6s cubic-bezier(.65, .05, .25, 1) calc(var(--t) + .35s) forwards;
+}
+.a1 { stroke-width: 1.6; }
+.a2 { stroke-width: .8; opacity: .65; animation-delay: calc(var(--t) + .6s); }
+
+/* ---------- Sin zoom ni arrastre ---------- */
+html, body { touch-action: pan-x pan-y; }
+html.desbloqueado .escena { touch-action: none; }
+.cena img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
